@@ -1,0 +1,28 @@
+workflows:
+  ios-unsigned:
+    name: yibubang iOS (unsigned IPA)
+    max_build_duration: 120
+    instance_type: mac_mini_m2
+    environment:
+      flutter: stable
+      xcode: latest
+    scripts:
+      - name: Flutter version
+        script: flutter --version
+      - name: Patch iOS project
+        script: python3 scripts/ios_ci_patch.py
+      - name: Pub get
+        script: flutter pub get
+      - name: Build iOS (no codesign)
+        script: flutter build ios --release --no-codesign
+      - name: Package unsigned IPA
+        script: |
+          set -e
+          rm -rf build/ios/Payload
+          mkdir -p build/ios/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ios/Payload/Runner.app
+          cd build/ios
+          zip -qry ../../yibubang-unsigned.ipa Payload
+          ls -lh ../../yibubang-unsigned.ipa
+    artifacts:
+      - yibubang-unsigned.ipa
